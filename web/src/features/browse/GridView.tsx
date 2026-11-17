@@ -31,6 +31,7 @@ export function GridView({ entries, query, serverTranscode, onOpen, interaction 
             title={entry.name}
             data-testid="entry-card"
             data-entry-name={entry.name}
+            data-entry-path={entry.fullPath}
             data-kind={kind}
             data-selected={interaction ? selected : undefined}
             onClick={(event) => {

@@ -43,6 +43,7 @@ export function ListView({ entries, query, onOpen, interaction }: ListViewProps)
                 className={selected ? styles.selected : undefined}
                 data-testid="entry-row"
                 data-entry-name={entry.name}
+                data-entry-path={entry.fullPath}
                 data-selected={interaction ? selected : undefined}
                 aria-selected={interaction ? selected : undefined}
                 onClick={interaction ? (event) => interaction.onClick(entry, event) : undefined}

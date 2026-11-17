@@ -52,6 +52,7 @@ import { useDirectory } from './useDirectory';
 import { usePersistentChoice } from './usePersistentChoice';
 import { useSearch } from './useSearch';
 import { useBrowseRoute } from './useBrowseRoute';
+import { useMarquee } from './useMarquee';
 import { useSelection } from './useSelection';
 import { clearVideoThumbCache } from './videoThumb';
 import type { BrowseEntry, EntryInteraction } from './types';
@@ -152,6 +153,16 @@ export function BrowsePage() {
   }, [directory, search, searching]);
 
   const selection = useSelection(entries, capabilities.manage, path);
+
+  // 框选：在条目容器（main）空白处拖矩形选择，覆盖层用绝对定位画在容器内。
+  const mainRef = useRef<HTMLElement | null>(null);
+  const marquee = useMarquee({
+    enabled: capabilities.manage,
+    containerRef: mainRef,
+    selected: selection.selected,
+    onSelect: selection.setMany,
+    onClear: selection.clear,
+  });
 
   const upload = useUploadQueue({
     settings: {
@@ -580,7 +591,12 @@ export function BrowsePage() {
         onChange={handleFolderPick}
       />
 
-      <main className={styles.main}>
+      <main
+        className={styles.main}
+        ref={mainRef}
+        data-marquee={marquee.active ? 'true' : undefined}
+        onPointerDown={marquee.onPointerDown}
+      >
         <div className={styles.head}>
           <h1 className={styles.title}>{currentLabel}</h1>
           <p className={styles.meta}>{meta}</p>
@@ -630,6 +646,20 @@ export function BrowsePage() {
             </span>
             <div ref={loadMoreRef} className={styles.sentinel} aria-hidden="true" />
           </div>
+        ) : null}
+
+        {marquee.rect ? (
+          <div
+            className={styles.marquee}
+            data-testid="marquee"
+            aria-hidden="true"
+            style={{
+              left: marquee.rect.left,
+              top: marquee.rect.top,
+              width: marquee.rect.width,
+              height: marquee.rect.height,
+            }}
+          />
         ) : null}
       </main>
 

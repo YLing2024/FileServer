@@ -8,6 +8,10 @@
 
 ### Added
 
+- **浏览页框选**：网格/列表视图支持在空白处按下拖出矩形选择，矩形覆盖到的条目实时进入
+  选择（按相交判定，整体替换；按住 Ctrl/⌘/Shift 在已选基础上并集），位移不足 4px 视为
+  空白单击并清空选择；触屏仍走长按选择。条目新增 `data-entry-path` 供命中检测，选择条
+  与既有快捷键不变。
 - **分享链接（公开访问）**：新增 `POST /api/share`、`GET /api/share`、
   `POST /api/share/revoke`、`DELETE /api/share/record`，以及公开接口
   `GET /api/public/share/{token}/{info,list,download,zip,preview}` 与

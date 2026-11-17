@@ -21,6 +21,8 @@ interface UseSelectionResult {
   selectAll: () => void;
   clear: () => void;
   setOnly: (path: string) => void;
+  /** 用给定集合整体替换选择（框选每帧刷新用）；空集合等价于清空。 */
+  setMany: (paths: readonly string[]) => void;
 }
 
 const LONG_PRESS_MS = 500;
@@ -221,6 +223,15 @@ export function useSelection(
     [update],
   );
 
+  const setMany = useCallback(
+    (paths: readonly string[]) => {
+      // 锚点取首个命中项：框选后按 Shift 连选时以它为起点，与单击的语义一致。
+      anchor.current = paths[0] ?? null;
+      setState({ path, selected: new Set(paths) });
+    },
+    [path],
+  );
+
   return {
     selected,
     count: selected.size,
@@ -233,5 +244,6 @@ export function useSelection(
     selectAll,
     clear,
     setOnly,
+    setMany,
   };
 }

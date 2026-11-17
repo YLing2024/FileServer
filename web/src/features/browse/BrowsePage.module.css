@@ -1,7 +1,23 @@
 .main {
+  position: relative;
   max-width: 1600px;
   margin: 0 auto;
   padding: 22px 18px 60px;
+}
+
+/* 框选覆盖层：inside .main 绝对定位，随页面滚动与内容一起移动。 */
+.marquee {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+}
+
+/* 拖拽框选时禁止文本选择，避免标题与正文被一并刷蓝。 */
+.main[data-marquee='true'] {
+  user-select: none;
 }
 
 .head {
