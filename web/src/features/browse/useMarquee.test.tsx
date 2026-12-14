@@ -70,14 +70,13 @@ const BOXES: Record<string, Box> = {
   c: { left: 400, top: 400, width: 40, height: 40 },
 };
 
-function setup(options: { enabled?: boolean; selected?: string[] } = {}) {
+function setup(options: { selected?: string[] } = {}) {
   const container = makeContainer(BOXES);
   const onSelect = vi.fn();
   const onClear = vi.fn();
   const selected = new Set(options.selected ?? []);
   const hook = renderHook(() =>
     useMarquee({
-      enabled: options.enabled ?? true,
       containerRef: { current: container },
       selected,
       onSelect,
@@ -124,7 +123,9 @@ describe('useMarquee', () => {
   it('按住 Ctrl 时以已选项为基数做并集', () => {
     const { container, hook, onSelect } = setup({ selected: ['c'] });
 
-    act(() => hook.result.current.onPointerDown(downEvent(container, { x: 0, y: 0 }, { ctrl: true })));
+    act(() =>
+      hook.result.current.onPointerDown(downEvent(container, { x: 0, y: 0 }, { ctrl: true })),
+    );
     move(120, 120);
 
     expect(onSelect).toHaveBeenLastCalledWith(['c', 'a', 'b']);
@@ -155,17 +156,16 @@ describe('useMarquee', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('触屏与无管理权限时不启动', () => {
+  it('触屏不启动框选（长按选择由 useSelection 负责）', () => {
     const touch = setup();
-    act(() => touch.hook.result.current.onPointerDown(downEvent(touch.container, { x: 0, y: 0 }, { pointerType: 'touch' })));
+    act(() =>
+      touch.hook.result.current.onPointerDown(
+        downEvent(touch.container, { x: 0, y: 0 }, { pointerType: 'touch' }),
+      ),
+    );
     move(200, 200);
     expect(touch.hook.result.current.active).toBe(false);
+    expect(touch.onSelect).not.toHaveBeenCalled();
     up();
-
-    const disabled = setup({ enabled: false });
-    act(() => disabled.hook.result.current.onPointerDown(downEvent(disabled.container, { x: 0, y: 0 })));
-    move(200, 200);
-    expect(disabled.hook.result.current.active).toBe(false);
-    expect(disabled.onSelect).not.toHaveBeenCalled();
   });
 });

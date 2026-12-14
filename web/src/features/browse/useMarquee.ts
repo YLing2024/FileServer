@@ -51,8 +51,6 @@ interface DragState {
 }
 
 interface UseMarqueeOptions {
-  /** 是否允许框选（通常是「有管理权限」）。 */
-  enabled: boolean;
   /** 条目所在容器；矩形坐标相对它计算，命中检测也在它内部进行。 */
   containerRef: RefObject<HTMLElement | null>;
   /** 当前已选条目路径，用于修饰键追加模式。 */
@@ -111,8 +109,13 @@ function entriesInRect(container: HTMLElement, area: MarqueeRect): string[] {
   return hits;
 }
 
+/**
+ * 浏览页框选：挂到条目容器的 onPointerDown，返回覆盖层矩形。
+ *
+ * 选择是视图状态而非写权限，所以任何会话都启用；只有触屏（长按选择）和
+ * 表单控件/条目自身的按下会被排除。
+ */
 export function useMarquee({
-  enabled,
   containerRef,
   selected,
   onSelect,
@@ -177,7 +180,7 @@ export function useMarquee({
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || event.button !== 0) return;
+      if (event.button !== 0) return;
       // 触屏有长按选择的成熟路径，这里只服务鼠标与触控笔。
       if (event.pointerType === 'touch') return;
       const container = containerRef.current;
@@ -245,7 +248,7 @@ export function useMarquee({
       window.addEventListener('pointercancel', onCancel);
       window.addEventListener('scroll', onScroll, { passive: true });
     },
-    [containerRef, enabled, finish, paint],
+    [containerRef, finish, paint],
   );
 
   return { rect, active, onPointerDown: handlePointerDown };

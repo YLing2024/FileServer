@@ -9,12 +9,12 @@ import styles from './ListView.module.css';
 interface ListViewProps {
   entries: BrowseEntry[];
   query: string;
-  onOpen: (entry: BrowseEntry) => void;
-  interaction?: EntryInteraction;
+  /** 行级选择/打开交互；单击选中、双击打开，键盘激活（detail=0）按打开处理。 */
+  interaction: EntryInteraction;
 }
 
 /** 列表行；目录优先由调用方排序保证。行本身承担选择，名称按钮保证键盘可达。 */
-export function ListView({ entries, query, onOpen, interaction }: ListViewProps) {
+export function ListView({ entries, query, interaction }: ListViewProps) {
   return (
     <div className={styles.wrap} data-testid="list">
       <table className={styles.table}>
@@ -36,7 +36,7 @@ export function ListView({ entries, query, onOpen, interaction }: ListViewProps)
         </thead>
         <tbody>
           {entries.map((entry) => {
-            const selected = interaction?.selected.has(entry.fullPath) ?? false;
+            const selected = interaction.selected.has(entry.fullPath);
             return (
               <tr
                 key={entry.fullPath}
@@ -44,16 +44,14 @@ export function ListView({ entries, query, onOpen, interaction }: ListViewProps)
                 data-testid="entry-row"
                 data-entry-name={entry.name}
                 data-entry-path={entry.fullPath}
-                data-selected={interaction ? selected : undefined}
-                aria-selected={interaction ? selected : undefined}
-                onClick={interaction ? (event) => interaction.onClick(entry, event) : undefined}
-                onDoubleClick={interaction ? () => interaction.onDoubleClick(entry) : undefined}
-                onPointerDown={
-                  interaction ? (event) => interaction.onPointerDown(entry, event) : undefined
-                }
-                onPointerMove={interaction?.onPointerMove}
-                onPointerUp={interaction?.onPointerUp}
-                onPointerCancel={interaction?.onPointerUp}
+                data-selected={selected}
+                aria-selected={selected}
+                onClick={(event) => interaction.onClick(entry, event)}
+                onDoubleClick={() => interaction.onDoubleClick(entry)}
+                onPointerDown={(event) => interaction.onPointerDown(entry, event)}
+                onPointerMove={interaction.onPointerMove}
+                onPointerUp={interaction.onPointerUp}
+                onPointerCancel={interaction.onPointerUp}
               >
                 <td>
                   <button
@@ -61,13 +59,6 @@ export function ListView({ entries, query, onOpen, interaction }: ListViewProps)
                     className={styles.nameButton}
                     aria-label={entry.name}
                     title={entry.name}
-                    onClick={
-                      interaction
-                        ? undefined
-                        : () => {
-                            onOpen(entry);
-                          }
-                    }
                   >
                     <KindIcon kind={kindOfEntry(entry)} className={styles.icon} />
                     <span className={styles.name}>

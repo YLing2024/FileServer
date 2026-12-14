@@ -10,41 +10,36 @@ interface GridViewProps {
   entries: BrowseEntry[];
   query: string;
   serverTranscode: boolean;
-  onOpen: (entry: BrowseEntry) => void;
-  interaction?: EntryInteraction;
+  /** 选择/打开/长按交互；浏览页对所有会话都提供，单击只选中、双击才打开。 */
+  interaction: EntryInteraction;
 }
 
 /** 网格卡片；目录/文件都由原生 button 承载，Tab/Enter/空格可直接操作。 */
-export function GridView({ entries, query, serverTranscode, onOpen, interaction }: GridViewProps) {
+export function GridView({ entries, query, serverTranscode, interaction }: GridViewProps) {
   return (
     <div className={styles.grid} data-testid="grid">
       {entries.map((entry) => {
         const kind = kindOfEntry(entry);
-        const selected = interaction?.selected.has(entry.fullPath) ?? false;
+        const selected = interaction.selected.has(entry.fullPath);
         return (
           <button
             type="button"
             key={entry.fullPath}
             className={`${styles.card} ${selected ? styles.selected : ''}`}
             aria-label={entry.name}
-            aria-pressed={interaction ? selected : undefined}
+            aria-pressed={selected}
             title={entry.name}
             data-testid="entry-card"
             data-entry-name={entry.name}
             data-entry-path={entry.fullPath}
             data-kind={kind}
-            data-selected={interaction ? selected : undefined}
-            onClick={(event) => {
-              if (interaction) interaction.onClick(entry, event);
-              else onOpen(entry);
-            }}
-            onDoubleClick={interaction ? () => interaction.onDoubleClick(entry) : undefined}
-            onPointerDown={
-              interaction ? (event) => interaction.onPointerDown(entry, event) : undefined
-            }
-            onPointerMove={interaction?.onPointerMove}
-            onPointerUp={interaction?.onPointerUp}
-            onPointerCancel={interaction?.onPointerUp}
+            data-selected={selected}
+            onClick={(event) => interaction.onClick(entry, event)}
+            onDoubleClick={() => interaction.onDoubleClick(entry)}
+            onPointerDown={(event) => interaction.onPointerDown(entry, event)}
+            onPointerMove={interaction.onPointerMove}
+            onPointerUp={interaction.onPointerUp}
+            onPointerCancel={interaction.onPointerUp}
           >
             <FileThumb entry={entry} path={entry.fullPath} serverTranscode={serverTranscode} />
             <span className={styles.info}>

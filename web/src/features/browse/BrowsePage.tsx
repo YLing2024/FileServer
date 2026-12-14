@@ -152,12 +152,12 @@ export function BrowsePage() {
     else directory.reload();
   }, [directory, search, searching]);
 
-  const selection = useSelection(entries, capabilities.manage, path);
+  const selection = useSelection(entries, path);
 
   // 框选：在条目容器（main）空白处拖矩形选择，覆盖层用绝对定位画在容器内。
+  // 只读会话也允许框选：选择是视图状态，写操作入口另行按 manage 收口。
   const mainRef = useRef<HTMLElement | null>(null);
   const marquee = useMarquee({
-    enabled: capabilities.manage,
     containerRef: mainRef,
     selected: selection.selected,
     onSelect: selection.setMany,
@@ -403,7 +403,7 @@ export function BrowsePage() {
       ) {
         return;
       }
-      if (!capabilities.manage || previewView) return;
+      if (previewView) return;
       if (event.key === 'Escape' && selection.count > 0) {
         selection.clear();
         return;
@@ -413,6 +413,9 @@ export function BrowsePage() {
         selection.selectAll();
         return;
       }
+      // Esc 与全选只改选择状态，不碰写接口，只读会话同样可用；
+      // 下面两个快捷键会直接弹出写操作对话框，因此仍然要求 manage。
+      if (!capabilities.manage) return;
       if (event.key === 'Delete' && selection.count > 0) {
         event.preventDefault();
         setDeleteTargets([...selection.selected]);
@@ -622,15 +625,13 @@ export function BrowsePage() {
               entries={entries}
               query={searching ? activeQuery : ''}
               serverTranscode={capabilities.hls}
-              onOpen={handleOpen}
-              interaction={capabilities.manage ? interaction : undefined}
+              interaction={interaction}
             />
           ) : (
             <ListView
               entries={entries}
               query={searching ? activeQuery : ''}
-              onOpen={handleOpen}
-              interaction={capabilities.manage ? interaction : undefined}
+              interaction={interaction}
             />
           )
         ) : null}
@@ -665,6 +666,7 @@ export function BrowsePage() {
 
       <SelectionBar
         count={selection.count}
+        manage={capabilities.manage}
         onDownload={() => {
           void handleDownload();
         }}
