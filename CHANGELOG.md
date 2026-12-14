@@ -95,6 +95,11 @@
 
 ### Fixed
 
+- **只读会话无法选中/框选**：选择能力此前硬绑 `capabilities.manage`，匿名访问时
+  `/api/info` 返回 `manage=false`，导致单击直接打开、无法框选。现在选择对所有会话
+  可用（桌面单击选中、双击打开、空白处拖拽框选、Ctrl/⌘/Shift 追加与区间选择），
+  批量操作条在只读会话只显示下载/分享/退出，重命名/移动/复制/删除整块隐藏；
+  上传、新建、文件管理、回收站等写入口仍按 `manage` 判断，权限没有放宽。
 - **提示条（toast）此前从不显示**：`#toast` 初始带 `.hidden`，而全局规则 `.hidden { display: none !important }` 会压过 `.toast.show` 的透明度动画 —— `toast()` 只加 `.show`、从不摘 `.hidden`，于是所有「已保存 / 已创建 / 失败」提示对用户完全不可见（功能本身正常）。修复：显示时移除 `.hidden`，隐藏时补回。该缺陷从早期版本即在，由新增的 `scripts/create_e2e_test.py` 首次跑出。
 - gofmt 全仓库对齐；修正 errcheck / ineffassign / staticcheck / unused 报告的正确性告警。
 
