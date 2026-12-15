@@ -530,7 +530,6 @@ export function BrowsePage() {
           directory.truncated ? `（已加载 ${entries.length} 项，还有更多）` : ''
         }`;
 
-  const currentLabel = path ? `/${path}` : '/';
   const retryLabel = searching ? '重新搜索' : '重试';
 
   return (
@@ -601,7 +600,6 @@ export function BrowsePage() {
         onPointerDown={marquee.onPointerDown}
       >
         <div className={styles.head}>
-          <h1 className={styles.title}>{currentLabel}</h1>
           <p className={styles.meta}>{meta}</p>
         </div>
 

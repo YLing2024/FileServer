@@ -29,12 +29,6 @@
   margin-bottom: 16px;
 }
 
-.title {
-  overflow-wrap: anywhere;
-  font-size: 20px;
-  font-weight: 600;
-}
-
 .meta {
   margin-top: 4px;
   color: var(--text-3);
