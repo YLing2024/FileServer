@@ -84,6 +84,13 @@ export function zipDownloadUrl(path: string): string {
   return `/api/zip?${new URLSearchParams({ path }).toString()}`;
 }
 
+/** 多选打包下载 URL：每个条目一个 `paths` 参数。 */
+export function zipDownloadManyUrl(paths: string[]): string {
+  const params = new URLSearchParams();
+  for (const path of paths) params.append('paths', path);
+  return `/api/zip?${params.toString()}`;
+}
+
 /** 原始文件直链 URL（不强制附件下载）。 */
 export function fileUrl(path: string): string {
   return `/api/file?${new URLSearchParams({ path }).toString()}`;
@@ -120,6 +127,20 @@ export async function downloadZip(path: string, name: string): Promise<void> {
   const ticket = await ensureTicket();
   const link = document.createElement('a');
   link.href = withTicket(zipDownloadUrl(path), ticket);
+  link.download = `${name}.zip`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+/**
+ * 多选打包下载：浏览器会拦截连续多次的程序化下载（只留最后一个），
+ * 所以多选统一走服务端打成一个 zip。文件与目录都支持。
+ */
+export async function downloadZipMany(paths: string[], name = '打包下载'): Promise<void> {
+  const ticket = await ensureTicket();
+  const link = document.createElement('a');
+  link.href = withTicket(zipDownloadManyUrl(paths), ticket);
   link.download = `${name}.zip`;
   document.body.appendChild(link);
   link.click();

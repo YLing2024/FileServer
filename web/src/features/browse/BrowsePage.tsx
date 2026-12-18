@@ -17,7 +17,7 @@ import {
 import { errorMessage } from '../../api/errors';
 import type { SortKey, SortOrder } from '../../api/list';
 import { deleteEntries, type ManageFailure } from '../../api/manage';
-import { clearTicket, downloadFile, downloadZip } from '../../api/media';
+import { clearTicket, downloadFile, downloadZip, downloadZipMany } from '../../api/media';
 import { logout } from '../../api/sessions';
 import { clearToken } from '../../api/token';
 import { useToast } from '../../components/Toast';
@@ -308,13 +308,25 @@ export function BrowsePage() {
   const handleDownload = useCallback(async () => {
     const targets = entries.filter((entry) => selection.selected.has(entry.fullPath));
     if (!targets.length) return;
-    for (const entry of targets) {
+    if (targets.length === 1) {
+      const entry = targets[0];
+      if (!entry) return;
       try {
         if (entry.is_dir) await downloadZip(entry.fullPath, entry.name);
         else await downloadFile(entry.fullPath, entry.name);
       } catch {
         showToast('下载失败', 'error');
       }
+      return;
+    }
+    // 多选：浏览器会拦截连续的程序化下载（只保留最后一个），改走服务端打包成一个 zip。
+    try {
+      await downloadZipMany(
+        targets.map((entry) => entry.fullPath),
+        '打包下载',
+      );
+    } catch {
+      showToast('下载失败', 'error');
     }
   }, [entries, selection.selected, showToast]);
 
