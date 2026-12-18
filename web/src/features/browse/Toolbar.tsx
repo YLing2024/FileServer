@@ -365,13 +365,14 @@ export function Toolbar({
         {manageEnabled ? (
           <button
             type="button"
-            className={styles.iconButton}
+            className={`${styles.iconButton} ${styles.labeled}`}
             aria-label="回收站"
-            title="回收站"
+            title="回收站（已删除的文件）"
             onClick={onTrash}
             data-testid="toolbar-trash"
           >
             <TrashIcon />
+            <span className={styles.label}>回收站</span>
           </button>
         ) : null}
 

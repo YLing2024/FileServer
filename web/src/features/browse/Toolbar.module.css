@@ -244,6 +244,34 @@
   transform: scale(0.92);
 }
 
+/* 带文字的按钮（回收站）：避免只有垃圾桶图标被误认成「删除所选」。 */
+.labeled {
+  width: auto;
+  gap: 6px;
+  padding: 0 10px;
+}
+
+.label {
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.labeled:hover .label {
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .labeled {
+    width: 36px;
+    padding: 0;
+  }
+
+  .label {
+    display: none;
+  }
+}
+
 .iconButton svg {
   width: 20px;
   height: 20px;
