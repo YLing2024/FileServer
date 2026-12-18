@@ -1,6 +1,7 @@
 .main {
   position: relative;
   max-width: 1600px;
+  min-height: calc(100vh - var(--toolbar-h));
   margin: 0 auto;
   padding: 22px 18px 60px;
 }

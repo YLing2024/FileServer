@@ -99,17 +99,18 @@ func main() {
 	}
 
 	srv := server.New(rootAbs, server.Options{
-		Hidden:       cfg.Hidden,
-		Auth:         cfg.Auth,
-		Verbose:      cfg.Verbose,
-		FFmpeg:       cfg.FFmpeg,
-		TextMaxBytes: cfg.TextMax,
-		AllowUpload:  cfg.AllowUpload,
-		MaxUploadMB:  cfg.MaxUploadMB,
-		AuthMode:     cfg.AuthMode,
-		TokenDays:    cfg.TokenDays,
-		TrustProxy:   cfg.TrustProxy,
-		CookieSecure: cfg.CookieSecure,
+		Hidden:        cfg.Hidden,
+		Auth:          cfg.Auth,
+		Verbose:       cfg.Verbose,
+		FFmpeg:        cfg.FFmpeg,
+		TextMaxBytes:  cfg.TextMax,
+		AllowUpload:   cfg.AllowUpload,
+		MaxUploadMB:   cfg.MaxUploadMB,
+		AuthMode:      cfg.AuthMode,
+		TokenDays:     cfg.TokenDays,
+		TrustProxy:    cfg.TrustProxy,
+		TrustAuthUser: cfg.TrustAuthUser,
+		CookieSecure:  cfg.CookieSecure,
 	})
 	handler := srv.Handler()
 

@@ -71,6 +71,7 @@ type Options struct {
 	AuthMode       string // none|totp|password|password+totp（空视为 none）
 	TokenDays      int    // 会话 token 有效期天数（0 用默认 7）
 	TrustProxy     bool   // 信任 X-Forwarded-For（取最左）
+	TrustAuthUser  bool   // 信任本机 SSO 网关的 X-Auth-User 作为登录身份
 	CookieSecure   bool   // 强制 cookie Secure
 }
 
@@ -153,6 +154,7 @@ func New(root string, opts Options) *Server {
 			textMaxBytes:  opts.TextMaxBytes,
 			uploadAllowed: opts.AllowUpload,
 			trustProxy:    opts.TrustProxy,
+			trustAuthUser: opts.TrustAuthUser,
 			cookieSecure:  opts.CookieSecure,
 		},
 		deps: deps{

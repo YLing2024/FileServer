@@ -13,10 +13,11 @@ type config struct {
 	hidden  bool   // 是否显示隐藏文件
 	verbose bool
 
-	auth         *auth.Manager // 认证状态机（认证关闭时为 nil）
-	authRequired bool          // 是否要求认证（Manager 初始化失败时也保持失败关闭）
-	trustProxy   bool          // 是否信任 X-Forwarded-For（取最左）
-	cookieSecure bool          // 强制 cookie Secure
+	auth          *auth.Manager // 认证状态机（认证关闭时为 nil）
+	authRequired  bool          // 是否要求认证（Manager 初始化失败时也保持失败关闭）
+	trustProxy    bool          // 是否信任 X-Forwarded-For（取最左）
+	trustAuthUser bool          // 是否信任本机 SSO 网关的 X-Auth-User
+	cookieSecure  bool          // 强制 cookie Secure
 
 	textMaxBytes int64 // 可编辑文本大小上限（字节）
 

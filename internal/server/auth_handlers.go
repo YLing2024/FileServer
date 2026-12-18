@@ -64,6 +64,28 @@ func (s *Server) authExempt(r *http.Request) bool {
 // authEnabled 是否要求认证（认证启用即要求；Manager 初始化失败也保持失败关闭）。
 func (s *Server) authEnabled() bool { return s.cfg.authRequired }
 
+// proxyAuthUser 返回外部 SSO 网关注入的登录用户，用于认证交给网关（--auth-mode none）
+// 的部署。只在显式开启 --trust-auth-user 且请求来自本机回环（网关/反代同机）时生效，
+// 避免外部直连伪造 X-Auth-User。
+func (s *Server) proxyAuthUser(r *http.Request) string {
+	if !s.cfg.trustAuthUser || r == nil {
+		return ""
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+		return ""
+	}
+	return strings.TrimSpace(r.Header.Get("X-Auth-User"))
+}
+
+// canManage 当前请求是否有文件管理权限：自带认证启用，或经网关带登录身份。
+func (s *Server) canManage(r *http.Request) bool {
+	return s.authEnabled() || s.proxyAuthUser(r) != ""
+}
+
 // authUnavailable 认证已要求但状态机不可用（失败关闭）：写出 503 并返回 true。
 func (s *Server) authUnavailable(w http.ResponseWriter) bool {
 	if s.cfg.auth == nil {

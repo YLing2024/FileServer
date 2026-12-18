@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/YLing2024/FileServer/internal/auth"
 )
@@ -58,6 +59,16 @@ func writeManageError(w http.ResponseWriter, err error) {
 // 与全站门禁的区别：认证未启用（没有登录会话）时也拒绝，避免匿名写文件。
 func (s *Server) manageSession(w http.ResponseWriter, r *http.Request) (auth.SessionInfo, bool) {
 	if !s.authEnabled() || s.cfg.auth == nil {
+		// 认证交给外部 SSO 网关（--auth-mode none --trust-auth-user）时，
+		// 以网关注入的 X-Auth-User 作为登录身份。
+		if user := s.proxyAuthUser(r); user != "" {
+			return auth.SessionInfo{
+				ID:       "sso:" + user,
+				LastSeen: time.Now().Unix(),
+				Current:  true,
+				IP:       s.clientIP(r),
+			}, true
+		}
 		httpError(w, http.StatusUnauthorized, "需要登录后管理文件")
 		return auth.SessionInfo{}, false
 	}

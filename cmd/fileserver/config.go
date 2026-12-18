@@ -11,25 +11,26 @@ import (
 // 因此优先级为：命令行显式传参 > 环境变量 > 内置默认。
 // 内置默认与既有版本完全一致（端口 8080 起自增、口令关、ffmpeg 关、二维码开）。
 type Config struct {
-	Port         int    // FILESERVER_PORT
-	Host         string // FILESERVER_HOST
-	Dir          string // FILESERVER_DIR
-	Browser      bool
-	Hidden       bool   // FILESERVER_HIDDEN
-	FFmpeg       bool   // FILESERVER_FFMPEG
-	Auth         string // FILESERVER_AUTH（兼容：等价 password 模式预置口令）
-	AuthMode     string // FILESERVER_AUTH_MODE（none|totp|password|password+totp）
-	TokenDays    int    // FILESERVER_TOKEN_DAYS（会话 token 有效期，默认 7 天）
-	TrustProxy   bool   // FILESERVER_TRUST_PROXY
-	CookieSecure bool   // FILESERVER_COOKIE_SECURE
-	ResetAuth    bool   // --reset-auth
-	ResetTOTP    bool   // --reset-totp
-	TextMax      int64  // FILESERVER_TEXT_MAX_BYTES
-	AllowUpload  bool   // FILESERVER_ALLOW_UPLOAD
-	MaxUploadMB  int64  // FILESERVER_MAX_UPLOAD_MB（默认 1024）
-	Verbose      bool
-	NoQR         bool
-	Version      bool
+	Port          int    // FILESERVER_PORT
+	Host          string // FILESERVER_HOST
+	Dir           string // FILESERVER_DIR
+	Browser       bool
+	Hidden        bool   // FILESERVER_HIDDEN
+	FFmpeg        bool   // FILESERVER_FFMPEG
+	Auth          string // FILESERVER_AUTH（兼容：等价 password 模式预置口令）
+	AuthMode      string // FILESERVER_AUTH_MODE（none|totp|password|password+totp）
+	TokenDays     int    // FILESERVER_TOKEN_DAYS（会话 token 有效期，默认 7 天）
+	TrustProxy    bool   // FILESERVER_TRUST_PROXY
+	TrustAuthUser bool   // FILESERVER_TRUST_AUTH_USER（SSO 网关注入 X-Auth-User）
+	CookieSecure  bool   // FILESERVER_COOKIE_SECURE
+	ResetAuth     bool   // --reset-auth
+	ResetTOTP     bool   // --reset-totp
+	TextMax       int64  // FILESERVER_TEXT_MAX_BYTES
+	AllowUpload   bool   // FILESERVER_ALLOW_UPLOAD
+	MaxUploadMB   int64  // FILESERVER_MAX_UPLOAD_MB（默认 1024）
+	Verbose       bool
+	NoQR          bool
+	Version       bool
 }
 
 // parseConfig 解析命令行与环境变量。使用独立 FlagSet，--help/--version 文案统一在此。
@@ -56,6 +57,8 @@ func parseConfig(args []string) *Config {
 		"会话 token 有效期天数（默认 7；勾/不勾「记住我」一致；环境变量 FILESERVER_TOKEN_DAYS）")
 	fs.BoolVar(&cfg.TrustProxy, "trust-proxy", envBool("FILESERVER_TRUST_PROXY"),
 		"信任反向代理的 X-Forwarded-For（取最左为客户端 IP；默认不信任；环境变量 FILESERVER_TRUST_PROXY）")
+	fs.BoolVar(&cfg.TrustAuthUser, "trust-auth-user", envBool("FILESERVER_TRUST_AUTH_USER"),
+		"信任本机 SSO 网关注入的 X-Auth-User 作为登录身份（认证交给外部网关时使用；默认不信任；环境变量 FILESERVER_TRUST_AUTH_USER）")
 	fs.BoolVar(&cfg.CookieSecure, "cookie-secure", envBool("FILESERVER_COOKIE_SECURE"),
 		"强制认证 cookie 带 Secure（https 下自动开启；环境变量 FILESERVER_COOKIE_SECURE）")
 	fs.BoolVar(&cfg.ResetAuth, "reset-auth", false,
